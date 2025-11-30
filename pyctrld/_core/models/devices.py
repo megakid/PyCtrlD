@@ -14,6 +14,22 @@ from pydantic import field_validator, model_validator
 from pyctrld._core.models.common import ConfiguratedBaseModel, Status
 
 
+class DeviceStatus(Enum):
+    """Device status enumeration.
+
+    Attributes:
+        PENDING: Device is pending (0).
+        ACTIVE: Device is active (1).
+        SOFT_DISABLED: Device is soft disabled (2).
+        HARD_DISABLED: Device is hard disabled (3).
+    """
+
+    PENDING = 0
+    ACTIVE = 1
+    SOFT_DISABLED = 2
+    HARD_DISABLED = 3
+
+
 class Stats(Enum):
     """Analytics/statistics level for device logging.
 
@@ -149,9 +165,9 @@ class Device(ConfiguratedBaseModel):
     name: str
     stats: Optional[Stats] = None
     device_id: str
-    status: Status
+    status: DeviceStatus
     restricted: Optional[Status] = None
-    learn_ip: Status
+    learn_ip: Optional[Status] = None
     desc: Optional[str] = None
     ddns: Optional[Ddns] = None
     ddns_ext: Optional[DdnsExt] = None
@@ -176,6 +192,15 @@ class Device(ConfiguratedBaseModel):
     @classmethod
     def set_stats(cls, value):
         return Stats(value)
+
+    @field_validator("status", mode="before")
+    @classmethod
+    def set_status(cls, value):
+        # Handle both Status enum (from base validator) and raw int values
+        if isinstance(value, Status):
+            # Convert Status enum to int, then to DeviceStatus
+            return DeviceStatus(value.value)
+        return DeviceStatus(value)
 
 
 class Settings(ConfiguratedBaseModel):
