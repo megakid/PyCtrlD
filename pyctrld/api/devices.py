@@ -6,6 +6,7 @@ from typing import Literal, Optional
 from pyctrld._core.models.common import BaseFormData
 from pyctrld._core.models.devices import (
     Device,
+    DeviceStatus,
     DeviceTypes,
     Stats,
 )
@@ -70,17 +71,10 @@ class CreateDeviceFormData(BaseFormData):
     desc: Optional[str] = None
     ddns_status: Optional[bool] = None
     ddns_subdomain: Optional[str] = None
-    ddns_ext_status: Optional[int] = None
-    ddns_ext_host: Optional[bool] = None
+    ddns_ext_status: Optional[bool] = None
+    ddns_ext_host: Optional[str] = None
     remap_device_id: Optional[str] = None
     remap_client_id: Optional[str] = None
-
-
-class DeviceStatus(Enum):
-    PENDING = 0
-    ACTIVE = 1
-    SOFT_DISABLED = 2
-    HARD_DISABLED = 3
 
 
 class ModifyDeviceFormData(BaseFormData):
@@ -108,10 +102,12 @@ class ModifyDeviceFormData(BaseFormData):
     name: Optional[str] = None
     profile_id: Optional[str] = None
     profile_id2: Optional[str] = None
+    icon: Optional[_icon_list] = None
     stats: Optional[Stats | Literal["OFF", "BASIC", "FULL"]] = None
     legacy_ipv4_status: Optional[bool] = None
     learn_ip: Optional[bool] = None
     restricted: Optional[bool] = None
+    bump_tls: Optional[bool] = None
     desc: Optional[str] = None
     ddns_status: Optional[bool] = None
     ddns_subdomain: Optional[str] = None

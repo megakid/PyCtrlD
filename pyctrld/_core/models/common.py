@@ -29,11 +29,16 @@ class ConfiguratedBaseModel(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     @field_validator(
-        "status", "learn_ip", "bump_tls", "legacy_ipv4_status", check_fields=False, mode="before"
+        "status", "learn_ip", "bump_tls", "legacy_ipv4_status", "restricted", check_fields=False, mode="before"
     )
     @classmethod
     def set_status(cls, value: Any) -> Any:
-        return Status(value)
+        # Only convert to Status if value is 0 or 1 (valid Status enum values)
+        # Other models (like Device) may use different status enums (e.g., DeviceStatus with values 0-3)
+        # and will have their own validators to handle those cases
+        if value in (0, 1):
+            return Status(value)
+        return value
 
     @field_validator("do", check_fields=False, mode="before")
     @classmethod
